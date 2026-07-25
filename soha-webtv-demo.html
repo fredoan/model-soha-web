@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SOHA WEB TV – App Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --green: #0f6b25;
+  --green-mid: #1a8a32;
+  --green-light: #23b041;
+  --gold: #f5c518;
+  --red: #e53935;
+  --bg: #f2f2f2;
+  --card: #ffffff;
+  --text: #111827;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+}
+
+body {
+  background: #0a2e14;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  font-family: 'Inter', sans-serif;
+}
+
+/* ── PHONE FRAME ── */
+.phone {
+  width: 393px;
+  height: 852px;
+  background: var(--bg);
+  border-radius: 52px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 2px #1e1e1e,
+    0 0 0 6px #2a2a2a,
+    0 40px 100px rgba(0,0,0,0.8);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* ── STATUS BAR ── */
+.status {
+  background: var(--green);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 10px 24px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+.status-icons { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+
+/* ── HEADER ── */
+.header {
+  background: var(--green);
+  padding: 10px 16px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-logo {
+  width: 36px; height: 36px;
+  background: var(--gold);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; font-weight: 900; color: var(--green);
+}
+.brand-name { color: #fff; font-size: 18px; font-weight: 800; letter-spacing: 0.5px; }
+.brand-name span { color: var(--gold); }
+
+.live-badge {
+  background: var(--red);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 6px;
+  display: flex; align-items: center; gap: 5px;
+  animation: flashBadge 2s infinite;
+  letter-spacing: 0.5px;
+}
+.live-dot {
+  width: 7px; height: 7px;
+  background: #fff; border-radius: 50%;
+  animation: blink 1s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+@keyframes flashBadge { 0%,100%{box-shadow:0 0 0 0 rgba(229,57,53,0.5)} 50%{box-shadow:0 0 0 5px rgba(229,57,53,0)} }
+
+/* ── SCREENS ── */
+.screens { flex: 1; overflow: hidden; position: relative; }
+.screen {
+  position: absolute; inset: 0;
+  overflow-y: auto; overflow-x: hidden;
+  background: var(--bg);
+  display: none;
+  scroll-behavior: smooth;
+}
+.screen.active { display: block; }
+.screen::-webkit-scrollbar { display: none; }
+
+/* ── HERO ── */
+.hero {
+  background: linear-gradient(170deg, #0a4d1a 0%, var(--green) 60%, var(--green-mid) 100%);
+  padding: 22px 20px 28px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 70% 20%, rgba(245,197,24,0.12) 0%, transparent 60%);
+}
+.hero-eyebrow {
+  color: rgba(255,255,255,0.7);
+  font-size: 12px; font-weight: 500;
+  letter-spacing: 2px; text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.hero-title {
+  color: #fff;
+  font-size: 24px; font-weight: 900;
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+.hero-title .accent { color: var(--gold); }
+.hero-sub { color: rgba(255,255,255,0.65); font-size: 13px; margin-bottom: 20px; }
+
+.btn-live {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--red);
+  color: #fff;
+  font-size: 15px; font-weight: 700;
+  padding: 13px 28px;
+  border-radius: 50px;
+  border: none; cursor: pointer;
+  box-shadow: 0 6px 20px rgba(229,57,53,0.45);
+  transition: transform 0.15s, box-shadow 0.15s;
+  position: relative; z-index: 1;
+}
+.btn-live:active { transform: scale(0.96); box-shadow: 0 3px 10px rgba(229,57,53,0.3); }
+.btn-live-dot {
+  width: 10px; height: 10px;
+  background: #fff; border-radius: 50%;
+  animation: blink 0.8s infinite;
+}
+
+/* ── SECTION ── */
+.section { padding: 18px 16px 0; }
+.section-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.section-title {
+  font-size: 15px; font-weight: 800; color: var(--text);
+  display: flex; align-items: center; gap: 7px;
+}
+.section-title::before {
+  content: '';
+  width: 4px; height: 18px;
+  background: var(--gold);
+  border-radius: 2px;
+  display: inline-block;
+}
+.section-link { font-size: 12px; color: var(--green-mid); font-weight: 600; }
+
+/* ── VIDEO CARD (liste) ── */
+.vcard {
+  background: var(--card);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.vcard:active { transform: scale(0.98); }
+.vthumb {
+  position: relative;
+  padding-top: 56.25%;
+  background: #ddd;
+}
+.vthumb img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+}
+.vthumb-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 50%);
+}
+.play-btn {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 46px; height: 46px;
+  background: rgba(0,0,0,0.65);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.play-triangle {
+  width: 0; height: 0;
+  border-left: 15px solid #fff;
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+  margin-left: 3px;
+}
+.vduration {
+  position: absolute;
+  bottom: 8px; right: 8px;
+  background: rgba(0,0,0,0.75);
+  color: #fff;
+  font-size: 11px; font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.vinfo { padding: 10px 12px 12px; }
+.vtitle { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px; line-height: 1.3; }
+.vmeta { font-size: 11px; color: var(--muted); display: flex; gap: 8px; }
+
+/* ── VIDEO GRID ── */
+.vgrid { padding: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.vgcard {
+  background: var(--card);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.vgcard:active { transform: scale(0.97); }
+.vgthumb { position: relative; padding-top: 56.25%; background: #ddd; }
+.vgthumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.vgplay {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  width: 34px; height: 34px;
+  background: rgba(0,0,0,0.6);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+.vgplay-t { width:0;height:0;border-left:11px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:2px; }
+.vginfo { padding: 8px 10px 10px; }
+.vgtitle { font-size: 12px; font-weight: 700; color: var(--text); line-height: 1.3;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden; }
+.vgmeta { font-size: 10px; color: var(--muted); margin-top: 3px; }
+
+/* ── ABOUT ── */
+.about-hero {
+  background: linear-gradient(160deg, #0a4d1a 0%, var(--green) 100%);
+  padding: 30px 20px 28px;
+  text-align: center;
+}
+.about-icon {
+  width: 80px; height: 80px;
+  background: var(--gold);
+  border-radius: 24px;
+  margin: 0 auto 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px; font-weight: 900; color: var(--green);
+  box-shadow: 0 8px 24px rgba(245,197,24,0.3);
+}
+.about-name { color: #fff; font-size: 22px; font-weight: 900; letter-spacing: 0.5px; }
+.about-tag { color: rgba(255,255,255,0.7); font-size: 13px; margin-top: 5px; }
+.about-badges { display: flex; justify-content: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.badge {
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  font-size: 11px; font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.acard {
+  background: var(--card);
+  margin: 12px 14px 0;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+.acard-head {
+  padding: 13px 16px 11px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px; font-weight: 800; color: var(--green);
+  letter-spacing: 0.3px;
+}
+.acard p { padding: 13px 16px; font-size: 13px; color: var(--muted); line-height: 1.65; }
+
+.contact-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.contact-row:last-child { border-bottom: none; }
+.contact-row:active { background: #f9f9f9; }
+.contact-icon {
+  width: 36px; height: 36px;
+  background: #e8f5e9;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+.contact-info { flex: 1; }
+.contact-label { font-size: 11px; color: var(--muted); }
+.contact-value { font-size: 13px; font-weight: 600; color: var(--text); margin-top: 1px; }
+.contact-arrow { color: var(--muted); font-size: 14px; }
+
+/* spacer at bottom */
+.pb { height: 24px; }
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  background: var(--card);
+  display: flex;
+  border-top: 1px solid var(--border);
+  padding: 6px 0 14px;
+  flex-shrink: 0;
+}
+.nav-item {
+  flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 3px;
+  cursor: pointer;
+  padding: 5px 4px;
+  transition: opacity 0.1s;
+}
+.nav-item:active { opacity: 0.6; }
+.nav-icon { font-size: 22px; position: relative; }
+.nav-label { font-size: 10px; color: var(--muted); font-weight: 500; }
+.nav-item.active .nav-label { color: var(--green); font-weight: 700; }
+.nav-dot {
+  position: absolute; top: -2px; right: -4px;
+  width: 8px; height: 8px;
+  background: var(--red);
+  border-radius: 50%;
+  border: 2px solid var(--card);
+}
+
+/* ── PLAYER OVERLAY ── */
+.player {
+  position: absolute; inset: 0;
+  background: #000;
+  z-index: 50;
+  display: none; flex-direction: column;
+}
+.player.show { display: flex; }
+.player-bar {
+  background: var(--green);
+  padding: 10px 14px;
+  display: flex; align-items: center; gap: 10px;
+  flex-shrink: 0;
+}
+.player-back {
+  color: #fff; font-size: 20px; cursor: pointer;
+  background: none; border: none; padding: 4px;
+  line-height: 1;
+}
+.player-title { color: #fff; font-size: 14px; font-weight: 600; flex: 1; }
+.player-iframe { flex: 1; border: none; width: 100%; }
+
+/* ── RESPONSIVE : plein écran sur mobile ── */
+@media (max-width: 430px) {
+  body { background: #000; align-items: flex-start; padding: 0; }
+  .phone {
+    width: 100vw; height: 100dvh;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="phone">
+
+  <!-- STATUS BAR -->
+  <div class="status">
+    <span>9:41</span>
+    <div class="status-icons">
+      <span>📶</span>
+      <span>📡</span>
+      <span>🔋</span>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="brand">
+      <div class="brand-logo">S</div>
+      <div class="brand-name">SOHA <span>WEB TV</span></div>
+    </div>
+    <div class="live-badge">
+      <div class="live-dot"></div>
+      EN DIRECT
+    </div>
+  </div>
+
+  <!-- SCREENS CONTAINER -->
+  <div class="screens">
+
+    <!-- ══ ÉCRAN ACCUEIL ══ -->
+    <div class="screen active" id="screen-home">
+
+      <div class="hero">
+        <div class="hero-eyebrow">🇧🇯 Bénin · Actualités · Culture</div>
+        <div class="hero-title">L'info en temps réel<br>depuis le <span class="accent">Bénin</span></div>
+        <div class="hero-sub">Reportages · Magazines · Événements</div>
+        <button class="btn-live" onclick="openPlayer('https://www.youtube.com/@sohatvbenin5480', 'Direct SOHA WEB TV')">
+          <div class="btn-live-dot"></div>
+          Regarder le Direct
+        </button>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title">Dernières vidéos</div>
+          <span class="section-link" onclick="switchScreen('videos')">Voir tout →</span>
+        </div>
+
+        <div class="vcard" onclick="openPlayer('nJnDCsKYhTc', 'SOHA WEB TV – Reportage')">
+          <div class="vthumb">
+            <img src="https://img.youtube.com/vi/nJnDCsKYhTc/hqdefault.jpg" alt="Vidéo 1" onerror="this.src='https://img.youtube.com/vi/nJnDCsKYhTc/mqdefault.jpg'">
+            <div class="vthumb-overlay"></div>
+            <div class="play-btn"><div class="play-triangle"></div></div>
+            <div class="vduration">12:34</div>
+          </div>
+          <div class="vinfo">
+            <div class="vtitle">Reportage spécial – Actualités du Bénin</div>
+            <div class="vmeta"><span>SOHA WEB TV</span><span>•</span><span>Il y a 2 jours</span></div>
+          </div>
+        </div>
+
+        <div class="vcard" onclick="openPlayer('r0O920a4K0M', 'SOHA – Magazine hebdomadaire')">
+          <div class="vthumb">
+            <img src="https://img.youtube.com/vi/r0O920a4K0M/hqdefault.jpg" alt="Vidéo 2" onerror="this.src='https://img.youtube.com/vi/r0O920a4K0M/mqdefault.jpg'">
+            <div class="vthumb-overlay"></div>
+            <div class="play-btn"><div class="play-triangle"></div></div>
+            <div class="vduration">28:10</div>
+          </div>
+          <div class="vinfo">
+            <div class="vtitle">Magazine hebdomadaire – Économie & Société</div>
+            <div class="vmeta"><span>SOHA WEB TV</span><span>•</span><span>Il y a 5 jours</span></div>
+          </div>
+        </div>
+
+        <div class="vcard" onclick="openPlayer('pdcCHfiBh4s', 'SOHA – Couverture événement')">
+          <div class="vthumb">
+            <img src="https://img.youtube.com/vi/pdcCHfiBh4s/hqdefault.jpg" alt="Vidéo 3" onerror="this.src='https://img.youtube.com/vi/pdcCHfiBh4s/mqdefault.jpg'">
+            <div class="vthumb-overlay"></div>
+            <div class="play-btn"><div class="play-triangle"></div></div>
+            <div class="vduration">45:22</div>
+          </div>
+          <div class="vinfo">
+            <div class="vtitle">Couverture événement – SOHA PRODUCTION</div>
+            <div class="vmeta"><span>SOHA WEB TV</span><span>•</span><span>Il y a 1 semaine</span></div>
+          </div>
+        </div>
+
+        <div class="pb"></div>
+      </div>
+    </div>
+
+    <!-- ══ ÉCRAN VIDÉOS ══ -->
+    <div class="screen" id="screen-videos">
+      <div style="padding:16px 16px 8px;">
+        <div class="section-title">Toutes les vidéos</div>
+      </div>
+      <div class="vgrid">
+        <div class="vgcard" onclick="openPlayer('nJnDCsKYhTc','Reportage Bénin')">
+          <div class="vgthumb">
+            <img src="https://img.youtube.com/vi/nJnDCsKYhTc/mqdefault.jpg" alt="">
+            <div class="vgplay"><div class="vgplay-t"></div></div>
+          </div>
+          <div class="vginfo">
+            <div class="vgtitle">Reportage Bénin – Actualités</div>
+            <div class="vgmeta">2 jours · 12:34</div>
+          </div>
+        </div>
+        <div class="vgcard" onclick="openPlayer('r0O920a4K0M','Magazine hebdo')">
+          <div class="vgthumb">
+            <img src="https://img.youtube.com/vi/r0O920a4K0M/mqdefault.jpg" alt="">
+            <div class="vgplay"><div class="vgplay-t"></div></div>
+          </div>
+          <div class="vginfo">
+            <div class="vgtitle">Magazine Économie & Société</div>
+            <div class="vgmeta">5 jours · 28:10</div>
+          </div>
+        </div>
+        <div class="vgcard" onclick="openPlayer('pdcCHfiBh4s','Couverture événement')">
+          <div class="vgthumb">
+            <img src="https://img.youtube.com/vi/pdcCHfiBh4s/mqdefault.jpg" alt="">
+            <div class="vgplay"><div class="vgplay-t"></div></div>
+          </div>
+          <div class="vginfo">
+            <div class="vgtitle">Couverture Événement SOHA</div>
+            <div class="vgmeta">1 sem. · 45:22</div>
+          </div>
+        </div>
+        <div class="vgcard" onclick="openPlayer('nJnDCsKYhTc','Société')">
+          <div class="vgthumb">
+            <img src="https://img.youtube.com/vi/nJnDCsKYhTc/mqdefault.jpg" alt="">
+            <div class="vgplay"><div class="vgplay-t"></div></div>
+          </div>
+          <div class="vginfo">
+            <div class="vgtitle">Société – Reportage de terrain</div>
+            <div class="vgmeta">2 sem. · 18:05</div>
+          </div>
+        </div>
+        <div class="vgcard" onclick="openPlayer('r0O920a4K0M','Politique')">
+          <div class="vgthumb">
+            <img src="https://img.youtube.com/vi/r0O920a4K0M/mqdefault.jpg" alt="">
+            <div class="vgplay"><div class="vgplay-t"></div></div>
+          </div>
+          <div class="vginfo">
+            <div class="vgtitle">Politique – Décryptage SOHA</div>
+            <div class="vgmeta">3 sem. · 22:47</div>
+          </div>
+        </div>
+        <div class="vgcard" onclick="openPlayer('pdcCHfiBh4s','Culture')">
+          <div class="vgthumb">
+            <img src="https://img.youtube.com/vi/pdcCHfiBh4s/mqdefault.jpg" alt="">
+            <div class="vgplay"><div class="vgplay-t"></div></div>
+          </div>
+          <div class="vginfo">
+            <div class="vgtitle">Culture & Tradition béninoise</div>
+            <div class="vgmeta">1 mois · 35:18</div>
+          </div>
+        </div>
+      </div>
+      <div class="pb"></div>
+    </div>
+
+    <!-- ══ ÉCRAN À PROPOS ══ -->
+    <div class="screen" id="screen-about">
+      <div class="about-hero">
+        <div class="about-icon">S</div>
+        <div class="about-name">SOHA WEB TV</div>
+        <div class="about-tag">La voix de l'actualité béninoise</div>
+        <div class="about-badges">
+          <span class="badge">📰 Actualités</span>
+          <span class="badge">🎬 Reportages</span>
+          <span class="badge">📡 Bénin</span>
+        </div>
+      </div>
+
+      <div class="acard">
+        <div class="acard-head">🎯 Qui sommes-nous ?</div>
+        <p>SOHA PRODUCTION est une maison béninoise de production audiovisuelle spécialisée dans les reportages, magazines, spots publicitaires et vidéos de sensibilisation. Depuis plus de 10 ans, nous couvrons l'actualité du Bénin avec professionnalisme et proximité.</p>
+      </div>
+
+      <div class="acard" style="margin-top:12px;">
+        <div class="acard-head">📞 Nous contacter</div>
+        <div class="contact-row">
+          <div class="contact-icon">📱</div>
+          <div class="contact-info">
+            <div class="contact-label">Téléphone</div>
+            <div class="contact-value">+229 01 62 72 72 82</div>
+          </div>
+          <div class="contact-arrow">›</div>
+        </div>
+        <div class="contact-row">
+          <div class="contact-icon">📱</div>
+          <div class="contact-info">
+            <div class="contact-label">Téléphone 2</div>
+            <div class="contact-value">+229 01 95 52 10 19</div>
+          </div>
+          <div class="contact-arrow">›</div>
+        </div>
+        <div class="contact-row">
+          <div class="contact-icon">🌐</div>
+          <div class="contact-info">
+            <div class="contact-label">Site web</div>
+            <div class="contact-value">www.sohawebtv.bj</div>
+          </div>
+          <div class="contact-arrow">›</div>
+        </div>
+        <div class="contact-row">
+          <div class="contact-icon">📘</div>
+          <div class="contact-info">
+            <div class="contact-label">Facebook</div>
+            <div class="contact-value">facebook.com/sohatvb</div>
+          </div>
+          <div class="contact-arrow">›</div>
+        </div>
+        <div class="contact-row">
+          <div class="contact-icon">▶️</div>
+          <div class="contact-info">
+            <div class="contact-label">YouTube</div>
+            <div class="contact-value">@sohatvbenin5480</div>
+          </div>
+          <div class="contact-arrow">›</div>
+        </div>
+      </div>
+
+      <div style="padding:14px 14px 0;">
+        <div style="background:linear-gradient(135deg,var(--green),var(--green-mid));border-radius:16px;padding:16px 18px;color:#fff;">
+          <div style="font-size:12px;opacity:0.8;margin-bottom:4px;">Version de l'application</div>
+          <div style="font-size:15px;font-weight:700;">SOHA WEB TV · v1.0</div>
+          <div style="font-size:11px;opacity:0.65;margin-top:2px;">Développée par Novasoir · 2025</div>
+        </div>
+      </div>
+
+      <div class="pb"></div>
+    </div>
+
+    <!-- ══ LECTEUR VIDÉO ══ -->
+    <div class="player" id="player">
+      <div class="player-bar">
+        <button class="player-back" onclick="closePlayer()">←</button>
+        <div class="player-title" id="player-title">Vidéo</div>
+      </div>
+      <iframe id="player-frame" class="player-iframe" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+    </div>
+
+  </div><!-- /screens -->
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <div class="nav-item active" id="nav-home" onclick="switchScreen('home')">
+      <div class="nav-icon">🏠</div>
+      <div class="nav-label">Accueil</div>
+    </div>
+    <div class="nav-item" id="nav-videos" onclick="switchScreen('videos')">
+      <div class="nav-icon">📺</div>
+      <div class="nav-label">Vidéos</div>
+    </div>
+    <div class="nav-item" id="nav-about" onclick="switchScreen('about')">
+      <div class="nav-icon">ℹ️</div>
+      <div class="nav-label">À propos</div>
+    </div>
+  </div>
+
+</div><!-- /phone -->
+
+<script>
+  function switchScreen(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('screen-' + name).classList.add('active');
+    document.getElementById('nav-' + name).classList.add('active');
+    document.getElementById('screen-' + name).scrollTop = 0;
+  }
+
+  function openPlayer(videoId, title) {
+    const player = document.getElementById('player');
+    const frame  = document.getElementById('player-frame');
+    const ttl    = document.getElementById('player-title');
+    let src = videoId.startsWith('http')
+      ? videoId
+      : `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
+    frame.src = src;
+    ttl.textContent = title || 'Vidéo';
+    player.classList.add('show');
+  }
+
+  function closePlayer() {
+    document.getElementById('player').classList.remove('show');
+    document.getElementById('player-frame').src = '';
+  }
+
+  // Horloge en temps réel dans la status bar
+  function updateClock() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2,'0');
+    const m = String(now.getMinutes()).padStart(2,'0');
+    document.querySelector('.status span:first-child').textContent = h + ':' + m;
+  }
+  updateClock();
+  setInterval(updateClock, 10000);
+</script>
+</body>
+</html>
